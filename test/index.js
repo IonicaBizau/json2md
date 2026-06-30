@@ -320,6 +320,18 @@ tester.describe("json2md", test => {
         cb();
     })
 
+    test.it("should escape \"|\"'s in table headers", function(cb) {
+        test.expect(json2md({
+            table: {
+                headers: ["a|b", "c"],
+                rows: [
+                    ["1", "2"]
+                ]
+            }
+        })).toBe("| a\\|b |  c  |\n| --- | --- |\n| 1 | 2 |\n");
+        cb();
+    })
+
     test.it("should support pretty tables, rows is objects", function(cb) {
         test.expect(json2md({
             table: {
