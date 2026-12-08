@@ -99,7 +99,28 @@ console.log(json2md([
 
 ## :memo: Documentation
 
-### `json2md(data, prefix)`
+### `isPrimitive(data)` <sup><small><kbd>function</kbd></small></sup>
+
+Checks if the input is a value that is rendered as it is (string, number or boolean).
+
+#### Params
+- **\*** `data`: The input value.
+
+#### Return
+- **Boolean** `true` if the value is a string, a number or a boolean.
+
+### `joinBlocks(items)` <sup><small><kbd>function</kbd></small></sup>
+
+Joins the converted items, making sure there is at most one empty line between two consecutive items.
+
+#### Params
+- **Array** `items`: The converted items.
+
+#### Return
+- **String** The joined result.
+
+### `json2md(data, prefix)` <sup><small><kbd>function</kbd></small></sup>
+
 Converts a JSON input to markdown.
 
 **Supported elements**
@@ -121,6 +142,11 @@ Converts a JSON input to markdown.
 | `code`       | Code block element | An object containing the `language` (`String`) and `content` (`Array` or `String`)  fields.                              | `{ code: { "language": "html", "content": "<script src='dummy.js'></script>" } }`                                                                |
 | `table`      | Table              | An object containing the `headers` (`Array` of `String`s) and `rows` (`Array` of `Array`s or `Object`s).                 | `{ table: { headers: ["a", "b"], rows: [{ a: "col1", b: "col2" }] } }` or `{ table: { headers: ["a", "b"], rows: [["col1", "col2"]] } }`         |
 | `link`       | Link               | An object containing the `title` and the `source` fields.                                                                | `{ title: 'hello', source: 'https://ionicabizau.net' }`                                                                                          |
+| `text`       | Rich text          | A string, an inline element or an array of them, rendered on a single line.                                              | `{ text: ["This is ", { bold: "rich" }, " text"] }`                                                                                              |
+| `bold`       | Bold text          | A string, an inline element or an array of them.                                                                         | `{ bold: "bold text" }`                                                                                                                          |
+| `italic`     | Italic text        | A string, an inline element or an array of them.                                                                         | `{ italic: { bold: "bold and italic text" } }`                                                                                                   |
+| `strike`     | Strikethrough text | A string, an inline element or an array of them.                                                                         | `{ strike: "deleted text" }`                                                                                                                     |
+| `underline`  | Underlined text    | A string, an inline element or an array of them.                                                                         | `{ underline: "underlined text" }`                                                                                                               |
 
 You can extend the `json2md.converters` object to support your custom types.
 
@@ -137,6 +163,17 @@ json2md({ sayHello: "World" })
 // => "Hello World!"
 ```
 
+The `json2md.helpers` object contains functions which create the input objects for the built-in types:
+
+```js
+const { h1, p, code } = json2md.helpers
+json2md([
+    h1("JSON To Markdown")
+  , p("Hello World")
+  , code("js", "sum(1, 2)")
+])
+```
+
 #### Params
 - **Array|Object|String** `data`: The input JSON data.
 - **String** `prefix`: A snippet to add before each line.
@@ -144,14 +181,14 @@ json2md({ sayHello: "World" })
 #### Return
 - **String** The generated markdown result.
 
-### async
+### async <sup><small><kbd>value</kbd></small></sup>
 
 #### Params
 - **Array|Object|String** `data`: The input JSON data.
 - **String** `prefix`: A snippet to add before each line.
 
 #### Return
-- **Promise.\<String>** The generated markdown result.
+- **Promise.\<String, Error>** The generated markdown result.
 
 ## :question: Get Help
 
