@@ -216,7 +216,7 @@ tester.describe("json2md", test => {
     }
     sum(1, 2);
     \`\`\`
-    \n`);
+`);
         cb();
     });
 
@@ -242,7 +242,7 @@ tester.describe("json2md", test => {
     }
     sum(1, 2);
     \`\`\`
-    \n`);
+`);
         cb();
     });
 
@@ -265,7 +265,7 @@ tester.describe("json2md", test => {
                     b: "col2 very long"
                 }]
             }
-        })).toBe("|  a  |  b  |\n| --- | --- |\n| col1 | col2 |\n| col1 | col2 very long |\n");
+        })).toBe("| a   | b   |\n| --- | --- |\n| col1 | col2 |\n| col1 | col2 very long |\n");
         cb();
     })
 
@@ -278,7 +278,7 @@ tester.describe("json2md", test => {
                     ["col1", "col2"]
                 ]
             }
-        })).toBe("|  a  |  b  |\n| --- | --- |\n| col1 | col2 |\n| col1 | col2 |\n");
+        })).toBe("| a   | b   |\n| --- | --- |\n| col1 | col2 |\n| col1 | col2 |\n");
         cb();
     })
 
@@ -291,7 +291,7 @@ tester.describe("json2md", test => {
                 ],
                 aligns: ["", "center", "left", "right"],
             }
-        })).toBe("|  a  |   b   | c    |    d |\n| --- | :---: | :--- | ---: |\n| col1 | col2 | col3 | col4 |\n");
+        })).toBe("| a   |   b   | c    |    d |\n| --- | :---: | :--- | ---: |\n| col1 | col2 | col3 | col4 |\n");
         cb();
     })
 
@@ -316,7 +316,7 @@ tester.describe("json2md", test => {
                     ["col|1|2", "col\\|3\\|4"]
                 ]
             }
-        })).toBe("|  a  |  b  |\n| --- | --- |\n| col\\|1\\|2 | col\\|3\\|4 |\n");
+        })).toBe("| a   | b   |\n| --- | --- |\n| col\\|1\\|2 | col\\|3\\|4 |\n");
         cb();
     })
 
@@ -333,7 +333,7 @@ tester.describe("json2md", test => {
                     b: "col2 very long"
                 }]
             }
-        })).toBe(`|  a   |       b        |
+        })).toBe(`| a    | b              |
 | ---- | -------------- |
 | 1000 | col2           |
 | 1000 | col2 very long |
@@ -351,7 +351,7 @@ tester.describe("json2md", test => {
                     ["col1", "col2 very long"]
                 ]
             }
-        })).toBe(`|  a   |       b        |
+        })).toBe(`| a    | b              |
 | ---- | -------------- |
 | col1 | col2           |
 | col1 | col2 very long |
@@ -407,7 +407,105 @@ tester.describe("json2md", test => {
                     }
                 ],
             }
-        })).toBe('|  a  |  b  |\n| --- | --- |\n| [aTitle](http://www.example.com) | col2 |\n');
+        })).toBe('| a   | b   |\n| --- | --- |\n| [aTitle](http://www.example.com) | col2 |\n');
+        cb();
+    })
+
+    test.it("should support boolean values in tables", function(cb) {
+        test.expect(json2md({
+            table: {
+                pretty: true,
+                headers: ["id", "name", "active"],
+                rows: [
+                    { id: 1, name: "token-0123456789", active: false },
+                    { id: 2, name: "token-9876543210", active: true }
+                ]
+            }
+        })).toBe(`| id  | name             | active |
+| --- | ---------------- | ------ |
+| 1   | token-0123456789 | false  |
+| 2   | token-9876543210 | true   |
+`);
+        cb();
+    })
+
+    test.it("should support boolean values", function(cb) {
+        test.expect(json2md({ p: false })).toBe("\nfalse\n");
+        test.expect(json2md(true)).toBe("true");
+        cb();
+    })
+
+    test.it("should add a single newline between headers and ordered lists", function(cb) {
+        test.expect(json2md([
+            { h1: "Heading 1" },
+            { ol: ["item 1", "item 2"] }
+        ])).toBe("# Heading 1\n\n 1. item 1\n 2. item 2\n");
+        cb();
+    })
+
+    test.it("should add a single empty line between headers and paragraphs", function(cb) {
+        test.expect(json2md([
+            { h2: "Title" },
+            { p: "Paragraph" },
+            { p: "Another paragraph" }
+        ])).toBe("## Title\n\nParagraph\n\nAnother paragraph\n");
+        cb();
+    })
+
+    test.it("should keep the empty lines inside blockquotes and lists", function(cb) {
+        test.expect(json2md({
+            blockquote: [{ h1: "Heading" }, { ul: ["item"] }]
+        })).toBe("> # Heading\n> \n>  - item\n> \n");
+        cb();
+    })
+
+    test.it("should not add empty lines after list items which are objects", function(cb) {
+        test.expect(json2md([
+            { h2: "Category" },
+            { ul: [{ link: { title: "a", source: "a.md" } }, { link: { title: "b", source: "b.md" } }] }
+        ])).toBe("## Category\n\n - [a](a.md)\n - [b](b.md)\n");
+        cb();
+    })
+
+    test.it("should support rich text", function(cb) {
+        test.expect(json2md({
+            text: [
+                "This is what ", { italic: { bold: "rich" } }, " text should ",
+                "look ", { strike: { bold: "like" } }
+            ]
+        })).toBe("This is what ***rich*** text should look ~~**like**~~\n");
+        test.expect(json2md({
+            text: ["Some ", { underline: "underlined" }, " and ", { link: { title: "linked", source: "https://example.com" } }, " text"]
+        })).toBe("Some _underlined_ and [linked](https://example.com) text\n");
+        cb();
+    })
+
+    test.it("should support rich text in lists and tables", function(cb) {
+        test.expect(json2md({
+            ul: [{ text: ["a ", { bold: "b" }] }]
+        })).toBe("\n - a **b**\n");
+        test.expect(json2md({
+            table: {
+                headers: ["a"],
+                rows: [[{ text: ["x ", { italic: "y" }] }]]
+            }
+        })).toBe("| a   |\n| --- |\n| x *y* |\n");
+        cb();
+    })
+
+    test.it("should provide helpers to create the input", function(cb) {
+        const h = json2md.helpers;
+        test.expect(h.h1("Title")).toEqual({ h1: "Title" });
+        test.expect(h.hr()).toEqual({ hr: "" });
+        test.expect(h.code("js", "sum(1, 2)")).toEqual({ code: { language: "js", content: "sum(1, 2)" } });
+        test.expect(h.link("title", "source")).toEqual({ link: { title: "title", source: "source" } });
+        test.expect(h.img("source", "title")).toEqual({ img: { source: "source", title: "title", alt: "" } });
+        test.expect(h.table(["a"], [["1"]], { pretty: true })).toEqual({ table: { pretty: true, headers: ["a"], rows: [["1"]] } });
+        test.expect(json2md([
+            h.h1("JSON To Markdown"),
+            h.p(h.text(["Hello ", h.bold("World")])),
+            h.code("js", "sum(1, 2)")
+        ])).toBe("# JSON To Markdown\n\nHello **World**\n\n```js\nsum(1, 2)\n```\n");
         cb();
     })
 });
